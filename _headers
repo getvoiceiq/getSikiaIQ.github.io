@@ -1,0 +1,9 @@
+# SikiaIQ security headers (Cloudflare Pages). Place this file at the ROOT of the published site
+# (same folder as index.html). It only ADDS response headers; no page or script is changed.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=()
