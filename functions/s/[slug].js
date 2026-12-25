@@ -9,6 +9,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 export async function onRequestGet({ request, params }) {
   const slug = String(params.slug || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   const origin = new URL(request.url).origin;
+  console.log('SHARE_HIT', slug, '|', request.headers.get('user-agent'), '|', request.headers.get('cf-connecting-ip'));
   const srcq = (new URL(request.url).searchParams.get('src') || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 12);
   const target = origin + '/engage.html?s=' + encodeURIComponent(slug) + (srcq ? '&src=' + srcq : '');
   if (!slug) return Response.redirect(origin + '/', 302);
