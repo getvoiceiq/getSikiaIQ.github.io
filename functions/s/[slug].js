@@ -13,6 +13,7 @@ export async function onRequestGet({ request, params }) {
   const target = origin + '/engage.html?s=' + encodeURIComponent(slug) + (srcq ? '&src=' + srcq : '');
   if (!slug) return Response.redirect(origin + '/', 302);
   const peek = new URL(request.url).searchParams.get('card') === '1'; // add ?card=1 to see the card a bot sees
+  if (!peek && !BOT.test(request.headers.get('user-agent') || '')) return Response.redirect(target, 302);
   let title = 'Have your say', desc = 'Tap to take part. It only takes a minute.', img = '', wide = false;
   try {
     const r = await fetch(SUPA + '/rest/v1/rpc/pe_public_get', {
@@ -38,10 +39,9 @@ export async function onRequestGet({ request, params }) {
     '<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(title) + '">' +
     '<meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(origin + '/s/' + slug) + '">' +
-    '<meta property="og:image" content="' + esc(pic) + '"><meta property="og:image:secure_url" content="' + esc(pic) + '">' +
-    (wide ? '<meta property="og:image:type" content="image/jpeg">' : '') + '<meta property="og:image:alt" content="' + esc(title) + '">' +
+    '<meta property="og:image" content="' + esc(pic) + '">' +
     (wide ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : '') + '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(title) + '">' +
     '<meta name="twitter:description" content="' + esc(desc) + '"><meta name="twitter:image" content="' + esc(pic) + '">' +
-    '</head><body style="font-family:Arial,sans-serif;max-width:620px;margin:24px auto;padding:0 12px"><img src="' + esc(pic) + '" alt="" style="width:100%;border-radius:10px"><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><p><a href="' + esc(target) + '">Open the poll</a></p>' + (peek ? '<p style="color:#888;font-size:13px">Share picture: ' + (wide ? 'custom (made from your option pictures)' : img ? 'option picture' : 'default') + '</p>' : '<script>location.replace(' + JSON.stringify(target).replace(/</g, '\\u003c') + ');</script><noscript><meta http-equiv="refresh" content="0;url=' + esc(target) + '"></noscript>') + '</body></html>';
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+    '</head><body style="font-family:Arial,sans-serif;max-width:620px;margin:24px auto;padding:0 12px"><img src="' + esc(pic) + '" alt="" style="width:100%;border-radius:10px"><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><p><a href="' + esc(target) + '">Open the poll</a></p>' + (peek ? '<p style="color:#888;font-size:13px">Share picture: ' + (wide ? 'custom (made from your option pictures)' : img ? 'option picture' : 'default') + '</p>' : '') + '</body></html>';
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
